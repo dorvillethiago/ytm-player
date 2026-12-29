@@ -132,6 +132,16 @@ class YTMPlayerApp(
     SUB_TITLE = "YouTube Music TUI"
 
     CSS = """
+    /* Textual's ANSI default is default-colored text on solid bright blue,
+       unreadable on many palettes. Row labels share the header style. */
+    DataTable:ansi > .datatable--header {
+        background: ansi_default;
+        color: $primary;
+    }
+    DataTable:ansi > .datatable--header-hover {
+        background: ansi_default;
+        text-style: bold underline;
+    }
     Screen {
         background: $background;
         color: $foreground;

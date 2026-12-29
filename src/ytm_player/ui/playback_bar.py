@@ -5,6 +5,8 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING, Any, cast
 
+from rich.errors import StyleSyntaxError
+from rich.style import Style
 from rich.text import Text
 from textual.app import ComposeResult
 from textual.containers import Horizontal, Vertical
@@ -38,6 +40,19 @@ _ICON_REPEAT_ONE = "\U0001f502"  # Repeat single button
 
 _ICON_SHUFFLE_OFF = "\U0001f500"  # Twisted arrows
 _ICON_SHUFFLE_ON = "\U0001f500"  # Same, coloured differently
+
+
+def _styled(text: str, style: str) -> Text:
+    """Text in one style, keeping ANSI color names tied to the terminal palette.
+
+    Textual reads a plain string in ``Text(style=...)`` as CSS, where "cyan"
+    is #00ffff. A parsed Rich style stays the terminal's own cyan.
+    """
+    try:
+        return Text(text, style=Style.parse(style))
+    except StyleSyntaxError:
+        # CSS-only values such as "auto 60%", which Textual can read.
+        return Text(text, style=style)
 
 
 # ── Track info widget ─────────────────────────────────────────────
@@ -121,7 +136,7 @@ class _VolumeDisplay(Widget):
     volume: reactive[int] = reactive(80)
 
     def render(self) -> Text:
-        return Text(f" {_ICON_VOLUME} {self.volume:>3}%", style=get_theme().secondary)
+        return _styled(f" {_ICON_VOLUME} {self.volume:>3}%", get_theme().secondary)
 
     async def on_mouse_scroll_up(self, event: MouseScrollUp) -> None:
         event.stop()
@@ -150,7 +165,7 @@ class _TuningDisplay(Widget):
     label: reactive[str] = reactive("", layout=True)
 
     def render(self) -> Text:
-        return Text(f" {self.label}", style=get_theme().secondary)
+        return _styled(f" {self.label}", get_theme().secondary)
 
     def watch_label(self, label: str) -> None:
         self.display = bool(label)
@@ -176,10 +191,10 @@ class _RepeatButton(Widget):
     def render(self) -> Text:
         theme = get_theme()
         if self.repeat_mode == RepeatMode.ALL:
-            return Text(f"{_ICON_REPEAT_ALL} all", style=f"bold {theme.primary}")
+            return _styled(f"{_ICON_REPEAT_ALL} all", f"bold {theme.primary}")
         elif self.repeat_mode == RepeatMode.ONE:
-            return Text(f"{_ICON_REPEAT_ONE} one", style=f"bold {theme.warning}")
-        return Text(f"{_ICON_REPEAT_OFF} off", style=theme.muted_text)
+            return _styled(f"{_ICON_REPEAT_ONE} one", f"bold {theme.warning}")
+        return _styled(f"{_ICON_REPEAT_OFF} off", theme.muted_text)
 
     async def on_click(self, event: Click) -> None:
         event.stop()
@@ -225,8 +240,8 @@ class _ShuffleButton(Widget):
     def render(self) -> Text:
         theme = get_theme()
         if self.shuffle_on:
-            return Text(f"{_ICON_SHUFFLE_ON} on ", style=f"bold {theme.primary}")
-        return Text(f"{_ICON_SHUFFLE_OFF} off", style=theme.muted_text)
+            return _styled(f"{_ICON_SHUFFLE_ON} on ", f"bold {theme.primary}")
+        return _styled(f"{_ICON_SHUFFLE_OFF} off", theme.muted_text)
 
     def watch_locked(self, locked: bool) -> None:
         """Apply / remove the .locked class so CSS can dim the widget."""
@@ -288,8 +303,8 @@ class _HeartButton(Widget):
     def render(self) -> Text:
         theme = get_theme()
         if self.like_status == "LIKE":
-            return Text(f" {_ICON_HEART} ", style=f"bold {theme.accent}")
-        return Text(f" {_ICON_HEART} ", style=theme.muted_text)
+            return _styled(f" {_ICON_HEART} ", f"bold {theme.accent}")
+        return _styled(f" {_ICON_HEART} ", theme.muted_text)
 
     def on_click(self, event: Click) -> None:
         """Click toggles like via the app's _toggle_like_current."""
@@ -498,10 +513,10 @@ class _FooterButton(Widget):
     def render(self) -> Text:
         theme = get_theme()
         if self.is_active:
-            return Text(self._label, style=f"bold {theme.primary}")
+            return _styled(self._label, f"bold {theme.primary}")
         if self.is_dimmed:
-            return Text(self._label, style="dim")
-        return Text(self._label, style=theme.muted_text)
+            return _styled(self._label, "dim")
+        return _styled(self._label, theme.muted_text)
 
     async def on_click(self, event: Click) -> None:
         event.stop()

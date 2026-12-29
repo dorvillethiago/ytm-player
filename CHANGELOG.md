@@ -14,6 +14,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 **Fixes**
 
+- ANSI themes: the playback bar and footer now use the terminal's palette instead of fixed `#00ffff` / `#0000ff`, and table headers are no longer default-colored text on solid bright blue.
 - Tracks play again on Windows with libmpv builds whose FFmpeg cannot read the Windows certificate store. Playback there now trusts the certifi roots plus the Windows ones. On every platform it also uses `ca_bundle` or `SSL_CERT_FILE` when set, and playback ignores one that cannot be loaded ([#243](https://github.com/peternaame-boop/ytm-player/issues/243)). Thanks to @inanitynoupcase ([#244](https://github.com/peternaame-boop/ytm-player/pull/244)).
 - The ▶ play indicator now matches the selected row on custom palettes, even when focus moves to the sidebar. The default `ytm-dark` palette keeps its red play badge ([#239](https://github.com/peternaame-boop/ytm-player/issues/239)).
 
