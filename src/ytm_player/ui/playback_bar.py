@@ -14,6 +14,7 @@ from textual.reactive import reactive
 from textual.widget import Widget
 
 from ytm_player.services.queue import RepeatMode
+from ytm_player.services.tuning import Tuning
 from ytm_player.ui.theme import get_theme
 from ytm_player.ui.widgets.album_art import AlbumArt
 from ytm_player.ui.widgets.progress_bar import PlaybackProgress
@@ -133,6 +134,26 @@ class _VolumeDisplay(Widget):
         app = cast("YTMHostBase", self.app)
         if app.player is not None:
             await app.player.change_volume(-5)
+
+
+class _TuningDisplay(Widget):
+    """Speed and pitch, hidden while they are normal for all songs."""
+
+    DEFAULT_CSS = """
+    _TuningDisplay {
+        height: 1;
+        width: auto;
+        display: none;
+    }
+    """
+
+    label: reactive[str] = reactive("", layout=True)
+
+    def render(self) -> Text:
+        return Text(f" {self.label}", style=get_theme().secondary)
+
+    def watch_label(self, label: str) -> None:
+        self.display = bool(label)
 
 
 class _RepeatButton(Widget):
@@ -347,6 +368,7 @@ class PlaybackBar(Widget):
                 with Horizontal(id="pb-top-row"):
                     yield _TrackInfo(id="pb-track-info")
                     yield _HeartButton(id="pb-heart")
+                    yield _TuningDisplay(id="pb-tuning")
                     yield _VolumeDisplay(id="pb-volume")
                     yield _RepeatButton(id="pb-repeat")
                     yield _ShuffleButton(id="pb-shuffle")
@@ -402,6 +424,14 @@ class PlaybackBar(Widget):
         """Update the volume display."""
         vol = self.query_one("#pb-volume", _VolumeDisplay)
         vol.volume = volume
+
+    def update_tuning(self, tuning: Tuning, own: bool) -> None:
+        """Update the speed and pitch display. ``own``: the setting is this song's alone."""
+        display = self.query_one("#pb-tuning", _TuningDisplay)
+        if own:
+            display.label = f"{tuning.label()} (this song)"
+        else:
+            display.label = "" if tuning.is_normal else tuning.label()
 
     def update_repeat(self, mode: RepeatMode) -> None:
         """Update the repeat mode display."""

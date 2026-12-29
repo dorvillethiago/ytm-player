@@ -13,6 +13,11 @@
 | `_` | Toggle mute |
 | `>` / `<` | Seek forward / back by `[playback] seek_step` seconds |
 | `^` | Seek to the start of the track |
+| `[` / `]` | Slow down / speed up by 0.05x (count-aware, e.g. `3 [`). Stays on for the next songs |
+| `{` / `}` | Lower / raise pitch by half a semitone without changing speed. Stays on for the next songs |
+| `\|` | Link / unlink pitch and speed. Linked (the start state), pitch follows speed like a slowed record |
+| `\` | Return to normal speed and pitch |
+| `=` | Keep a separate speed and pitch for the playing song; press again to undo |
 | `j` / `k` | Move down/up (also `down` / `up`; `Ctrl+n` also moves down) |
 | `Ctrl+f` / `Ctrl+b` | Scroll down / up one line, or 10 lines in the lyrics sidebar (also `page_down` / `page_up`) |
 | `g g` / `G` | Go to the top / bottom of the list (also `home` / `end`) |

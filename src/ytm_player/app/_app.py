@@ -51,6 +51,7 @@ from ytm_player.services.player import Player, PlayerEvent
 from ytm_player.services.queue import QueueManager
 from ytm_player.services.shuffle_prefs import ShufflePreferences
 from ytm_player.services.stream import StreamResolver
+from ytm_player.services.tuning import TuningPreferences
 from ytm_player.services.ytmusic import YTMusicService
 from ytm_player.ui.header_bar import HeaderBar
 from ytm_player.ui.playback_bar import FooterBar, PlaybackBar
@@ -231,9 +232,10 @@ class YTMPlayerApp(
         self.downloader: DownloadService = DownloadService()
 
         # Per-collection shuffle memory (Spotify-style).
-        from ytm_player.config.paths import SHUFFLE_PREFS_FILE
+        from ytm_player.config.paths import SHUFFLE_PREFS_FILE, TUNING_PREFS_FILE
 
         self.shuffle_prefs: ShufflePreferences = ShufflePreferences(SHUFFLE_PREFS_FILE)
+        self.tuning_prefs: TuningPreferences = TuningPreferences(TUNING_PREFS_FILE)
 
         # Key input state for multi-key sequences and count prefixes.
         self._key_buffer: list[str] = []
@@ -817,6 +819,9 @@ class YTMPlayerApp(
         self.player.on(PlayerEvent.TRACK_CHANGE, self._on_track_change)
         self.player.on(PlayerEvent.VOLUME_CHANGE, self._on_volume_change)
         self.player.on(PlayerEvent.PAUSE_CHANGE, self._on_pause_change)
+        self.player.on(PlayerEvent.TUNING_CHANGE, self._refresh_tuning_display)
+        self.player.on(PlayerEvent.TRACK_CHANGE, self._refresh_tuning_display)
+        self.player.tuning_for = lambda track: self.tuning_prefs.get(track.get("video_id"))
         self.player.on(PlayerEvent.SEEK, self._on_seek)
         self.player.on(PlayerEvent.ERROR, self._on_player_error)
 

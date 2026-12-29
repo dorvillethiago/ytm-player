@@ -21,6 +21,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from ytm_player.config.paths import CA_BUNDLE_FILE
 from ytm_player.services.macos_app import hide_dock_icon
+from ytm_player.services.tuning import NORMAL, Tuning
 from ytm_player.services.yt_dlp_options import normalize_cafile
 from ytm_player.utils.compat import StrEnum, auto
 
@@ -255,6 +256,7 @@ class PlayerEvent(StrEnum):
     VOLUME_CHANGE = auto()
     PAUSE_CHANGE = auto()
     SEEK = auto()
+    TUNING_CHANGE = auto()
 
 
 # Type alias for callback functions.
@@ -319,6 +321,12 @@ class Player:
         # Strong references to dispatched async tasks so they aren't GC'd
         # before execution (the classic asyncio.create_task footgun).
         self._background_tasks: set[asyncio.Task] = set()
+
+        self._tuning = NORMAL
+        # Keeps a key press and a loading song from mixing their settings.
+        self._tuning_lock = threading.Lock()
+        # Looks up the tuning for a track about to load; set by the app.
+        self.tuning_for: Callable[[dict], Tuning] | None = None
 
         self._mpv = self._init_mpv()
 
@@ -759,6 +767,9 @@ class Player:
 
     def _finish_load(self, command: int, url: str, track: dict, attempt: int | None) -> None:
         try:
+            if self.tuning_for is not None:
+                with self._tuning_lock:
+                    self._change_tuning(self.tuning_for(track))
             entry_id = self._play_sync(url)
         except Exception as exc:
             with self._skip_lock:
@@ -937,6 +948,44 @@ class Player:
     # ── Health & Recovery ────────────────────────────────────────────
 
     @property
+    def tuning(self) -> Tuning:
+        """The speed and pitch in effect."""
+        return self._tuning
+
+    def set_tuning(self, tuning: Tuning) -> bool:
+        """Change speed and pitch. Returns False if mpv rejected the change."""
+        with self._tuning_lock:
+            return self._change_tuning(tuning)
+
+    def _change_tuning(self, tuning: Tuning) -> bool:
+        if tuning == self._tuning:
+            return True
+        if not self._apply_tuning(tuning):
+            self._apply_tuning(self._tuning)
+            return False
+        self._tuning = tuning
+        self._dispatch(PlayerEvent.TUNING_CHANGE, tuning)
+        return True
+
+    def _apply_tuning(self, tuning: Tuning) -> bool:
+        # Without pitch correction mpv resamples, so pitch follows speed.
+        # rubberband shifts pitch and also takes over the speed change; it is
+        # an optional part of mpv, so builds without it reject the filter.
+        shifted = not tuning.linked and tuning.pitch != 0
+        scale = 2 ** (tuning.pitch / 12)
+        try:
+            self._mpv["af"] = f"rubberband=pitch-scale={scale:.6f}" if shifted else ""
+            self._mpv["audio-pitch-correction"] = not tuning.linked
+            self._mpv["speed"] = tuning.speed
+        except mpv.ShutdownError:
+            # play() recovers a dead mpv and re-applies the tuning there.
+            return True
+        except Exception:
+            logger.warning("mpv rejected tuning %s", tuning, exc_info=True)
+            return False
+        return True
+
+    @property
     def is_healthy(self) -> bool:
         """Check if the mpv instance is responsive."""
         try:
@@ -964,6 +1013,7 @@ class Player:
                 except Exception:
                     self._mpv.volume = 80
 
+            self._apply_tuning(self._tuning)
             logger.info("mpv recovery successful")
             return True
         except Exception:

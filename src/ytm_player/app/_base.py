@@ -38,6 +38,7 @@ if TYPE_CHECKING:
     from ytm_player.services.queue import QueueManager
     from ytm_player.services.shuffle_prefs import ShufflePreferences
     from ytm_player.services.stream import StreamResolver
+    from ytm_player.services.tuning import TuningPreferences
     from ytm_player.services.ytmusic import YTMusicService
     from ytm_player.ui.theme import ThemeColors
 
@@ -90,6 +91,7 @@ if TYPE_CHECKING:
         lastfm: LastFMService | None
         downloader: DownloadService
         shuffle_prefs: ShufflePreferences
+        tuning_prefs: TuningPreferences
 
         # ── Key input state ────────────────────────────────────────────
         _key_buffer: list[str]
@@ -198,6 +200,7 @@ if TYPE_CHECKING:
         ) -> None: ...
         def _refresh_queue_page(self) -> None: ...
         def _sync_shuffle_bar(self) -> None: ...
+        def _refresh_tuning_display(self, _event: object = None) -> None: ...
         async def _play_entity_and_navigate(
             self, action_id: str, item: dict, item_type: str, *, sidebar: bool = False
         ) -> None: ...

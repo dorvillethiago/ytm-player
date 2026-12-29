@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 
 from textual.events import Key
 
 from ytm_player.app._base import YTMHostBase
 from ytm_player.config import Action, MatchResult
+from ytm_player.services.tuning import NORMAL, Tuning
 from ytm_player.ui.playback_bar import PlaybackBar
 from ytm_player.ui.sidebars.lyrics_sidebar import LyricsSidebar
 from ytm_player.ui.sidebars.playlist_sidebar import PlaylistSidebar
@@ -180,6 +182,43 @@ class KeyHandlingMixin(YTMHostBase):
 
         return key_map.get(key, key)
 
+    def _tuning_song(self) -> dict | None:
+        """The song whose tuning applies: playing, or still loading."""
+        return (self.player and self.player.current_track) or self.queue.current_track
+
+    def _retune(self, change: Callable[[Tuning], Tuning]) -> None:
+        """Adjust speed and pitch, for this song if it keeps its own, else for all."""
+        if self.player is None:
+            return
+        song = self._tuning_song()
+        video_id = song.get("video_id") if song else None
+        before = self.tuning_prefs.get(video_id)
+        # Stored first: a song loading right now reads it from there.
+        self.tuning_prefs.update(video_id, change(before))
+        if not self.player.set_tuning(self.tuning_prefs.get(video_id)):
+            self.tuning_prefs.update(video_id, before)
+            self.notify(
+                "mpv could not change the pitch. It may be built without rubberband.",
+                severity="error",
+                timeout=5,
+            )
+
+    def _toggle_song_tuning(self) -> None:
+        """Give the playing song its own speed and pitch, or take them away."""
+        song = self._tuning_song()
+        video_id = song.get("video_id") if song else None
+        if self.player is None or not video_id:
+            self.notify("Play a song first to give it its own speed and pitch.", timeout=2)
+            return
+        if self.tuning_prefs.has_own(video_id):
+            self.tuning_prefs.forget(video_id)
+            self.player.set_tuning(self.tuning_prefs.get(video_id))
+            self.notify("This song now uses the same speed and pitch as the others.", timeout=3)
+        else:
+            self.tuning_prefs.keep(video_id)
+            self.notify("This song now keeps its own speed and pitch.", timeout=3)
+        self._refresh_tuning_display()
+
     async def _handle_action(self, action: Action | None, count: int = 1) -> None:
         """Dispatch a resolved action to the appropriate handler."""
         if action is None:
@@ -224,6 +263,30 @@ class KeyHandlingMixin(YTMHostBase):
             case Action.SEEK_START:
                 if self.player:
                     await self.player.seek_start()
+
+            case Action.SPEED_DOWN:
+                self._retune(lambda t: t.change_speed(-count))
+
+            case Action.SPEED_UP:
+                self._retune(lambda t: t.change_speed(count))
+
+            case Action.PITCH_DOWN:
+                self._retune(lambda t: t.change_pitch(-count))
+
+            case Action.PITCH_UP:
+                self._retune(lambda t: t.change_pitch(count))
+
+            case Action.TOGGLE_PITCH_LINK:
+                self._retune(lambda t: t.toggle_linked())
+                if self.player:
+                    state = "follows speed" if self.player.tuning.linked else "independent"
+                    self.notify(f"Pitch: {state}", timeout=2)
+
+            case Action.RESET_TUNING:
+                self._retune(lambda _: NORMAL)
+
+            case Action.TOGGLE_SONG_TUNING:
+                self._toggle_song_tuning()
 
             case Action.CYCLE_REPEAT:
                 mode = self.queue.cycle_repeat()

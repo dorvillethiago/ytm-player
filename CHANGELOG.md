@@ -8,6 +8,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ### Unreleased
 
+**New features**
+
+- **Speed and pitch control**: `[` / `]` change speed and pitch together, `{` / `}` shift pitch alone in half-semitone steps, and `|` links or unlinks the two. The setting stays on across songs and restarts, `\` returns to normal, and `=` lets the playing song keep its own. Independent pitch needs an mpv built with rubberband.
+
 **Fixes**
 
 - Tracks play again on Windows with libmpv builds whose FFmpeg cannot read the Windows certificate store. Playback there now trusts the certifi roots plus the Windows ones. On every platform it also uses `ca_bundle` or `SSL_CERT_FILE` when set, and playback ignores one that cannot be loaded ([#243](https://github.com/peternaame-boop/ytm-player/issues/243)). Thanks to @inanitynoupcase ([#244](https://github.com/peternaame-boop/ytm-player/pull/244)).

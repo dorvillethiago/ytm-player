@@ -39,6 +39,13 @@ class Action(str, Enum):
     SEEK_FORWARD = "seek_forward"
     SEEK_BACKWARD = "seek_backward"
     SEEK_START = "seek_start"
+    SPEED_DOWN = "speed_down"
+    SPEED_UP = "speed_up"
+    PITCH_DOWN = "pitch_down"
+    PITCH_UP = "pitch_up"
+    TOGGLE_PITCH_LINK = "toggle_pitch_link"
+    RESET_TUNING = "reset_tuning"
+    TOGGLE_SONG_TUNING = "toggle_song_tuning"
 
     # Navigation
     MOVE_DOWN = "move_down"
@@ -122,6 +129,13 @@ DEFAULT_BINDINGS: dict[str, list[str]] = {
     "seek_forward": [">"],
     "seek_backward": ["<"],
     "seek_start": ["^"],
+    "speed_down": ["["],
+    "speed_up": ["]"],
+    "pitch_down": ["{"],
+    "pitch_up": ["}"],
+    "toggle_pitch_link": ["|"],
+    "reset_tuning": ["\\"],
+    "toggle_song_tuning": ["="],
     # Navigation
     "move_down": ["j", "down", "C-n"],
     "move_up": ["k", "up", "C-p"],

@@ -973,6 +973,17 @@ class PlaybackMixin(YTMHostBase):
             except Exception:
                 logger.exception("MPRIS volume update failed")
 
+    def _refresh_tuning_display(self, _event: object = None) -> None:
+        """Show the speed and pitch in effect, and whether they are this song's own."""
+        if self.player is None:
+            return
+        track = self.player.current_track
+        own = self.tuning_prefs.has_own(track.get("video_id") if track else None)
+        try:
+            self.query_one("#playback-bar", PlaybackBar).update_tuning(self.player.tuning, own)
+        except Exception:
+            logger.debug("Failed to update tuning display", exc_info=True)
+
     def _on_seek(self, position: float) -> None:
         """Push seek jumps to MPRIS (Seeked signal) so clients resync."""
         if self.mpris:
