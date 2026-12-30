@@ -23,6 +23,14 @@ mpv is required for audio playback. Install it with your system package manager:
 pip install ytm-player
 ```
 
+### Fedora (this fork)
+
+Installs mpv, git and uv if missing, then this fork with uv, a starter config and an app menu entry that opens it in kitty. Run it again to upgrade.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/dorvillethiago/ytm-player/pitch-tempo/scripts/install-fedora.sh | bash
+```
+
 ### Arch Linux / CachyOS / EndeavourOS / Manjaro (AUR)
 
 ```bash
