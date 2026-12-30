@@ -3,7 +3,7 @@
 # an existing config.toml and an install from a local checkout are left alone.
 set -euo pipefail
 
-SOURCE="git+https://github.com/dorvillethiago/ytm-player@pitch-tempo"
+SOURCE="git+https://github.com/dorvillethiago/ytm-player@main"
 
 say() { printf '==> %s\n' "$*"; }
 
