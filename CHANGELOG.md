@@ -8,18 +8,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ### Unreleased
 
-**New features**
-
-- **Speed and pitch control**: `[` / `]` change speed and pitch together, `{` / `}` shift pitch alone in half-semitone steps, and `|` links or unlinks the two. The setting stays on across songs and restarts, `\` returns to normal, and `=` lets the playing song keep its own. Independent pitch needs an mpv built with rubberband.
-
-- **Nerd Font icons**: `[ui] nerd_fonts = true` replaces the Unicode symbols and emoji in the header, sidebar, playback bar and footer.
-
-- **Iro theme**: `[ui] theme = "iro"` takes its colors from the palette [Iro Shell](https://github.com/dorvillethiago/iro-shell) generates for the desktop, keeps the terminal's own background and opacity, and recolors while running when the desktop theme changes.
-
 **Fixes**
 
-- ANSI themes: the playback bar and footer now use the terminal's palette instead of fixed `#00ffff` / `#0000ff`, table headers are no longer default-colored text on solid bright blue, and the highlighted row stays visible while another pane has the focus.
-- One long artist or album name no longer squeezes the Title column. Artist and Album share the space with Title unless `col_artist` / `col_album` set a width.
 - Tracks play again on Windows with libmpv builds whose FFmpeg cannot read the Windows certificate store. Playback there now trusts the certifi roots plus the Windows ones. On every platform it also uses `ca_bundle` or `SSL_CERT_FILE` when set, and playback ignores one that cannot be loaded ([#243](https://github.com/peternaame-boop/ytm-player/issues/243)). Thanks to @inanitynoupcase ([#244](https://github.com/peternaame-boop/ytm-player/pull/244)).
 - The ▶ play indicator now matches the selected row on custom palettes, even when focus moves to the sidebar. The default `ytm-dark` palette keeps its red play badge ([#239](https://github.com/peternaame-boop/ytm-player/issues/239)).
 

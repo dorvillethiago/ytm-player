@@ -88,6 +88,7 @@ main() {
         say "$bin is not in your PATH: run 'uv tool update-shell' and open a new terminal"
     fi
     say "Done. Sign in once with: ytm setup"
+    say "Then run ytm. While music plays, [ and ] change speed, { and } change pitch, \\ resets both"
 }
 
 # Called last, so a download that stops half-way runs nothing.

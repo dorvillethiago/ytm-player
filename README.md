@@ -23,6 +23,31 @@
 
 ---
 
+## About this fork
+
+This is a fork of [ytm-player](https://github.com/peternaame-boop/ytm-player) that adds:
+
+- **Speed and pitch control** for slowed or sped-up music
+- **An Iro theme** that follows your [Iro Shell](https://github.com/dorvillethiago/iro-shell) colors, and optional **Nerd Font icons**
+
+| Key | Action |
+|-----|--------|
+| `[` / `]` | Slow down / speed up |
+| `{` / `}` | Lower / raise pitch only |
+| `\` | Back to normal |
+
+Install or upgrade it on Fedora, then sign in once and start it:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/dorvillethiago/ytm-player/main/scripts/install-fedora.sh | bash
+ytm setup
+ytm
+```
+
+The `pip` and `yay` commands further down install the original, without these additions. More: [all changes](CHANGELOG-FORK.md), [keybindings](docs/keybindings.md), [configuration](docs/configuration.md).
+
+---
+
 ![ytm-player demo](https://raw.githubusercontent.com/peternaame-boop/ytm-player/master/docs/images/ytm-demo.gif)
 
 > Available on **PyPI**, **AUR**, **NixOS**, and **Gentoo** — actively maintained with cross-platform support.
