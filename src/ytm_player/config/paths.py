@@ -69,6 +69,8 @@ else:
 
 KEYMAP_FILE = CONFIG_DIR / "keymap.toml"
 THEME_FILE = CONFIG_DIR / "theme.toml"
+# Desktop palette written by Iro Shell. It always lives in ~/.cache, whatever XDG says.
+IRO_THEME_FILE = Path.home() / ".cache" / "theme" / "theme.json"
 RECENT_PLAYLISTS_FILE = CONFIG_DIR / "recent_playlists.json"
 SESSION_STATE_FILE = CONFIG_DIR / "session.json"
 SHUFFLE_PREFS_FILE = CONFIG_DIR / "shuffle_prefs.json"

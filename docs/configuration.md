@@ -164,6 +164,8 @@ nerd_fonts = false           # use Nerd Font icons instead of Unicode symbols an
 
 `theme` is the startup default. Changing theme from Textual's command palette (`Ctrl+P` → `Theme`) updates the current session only and is not saved. To make the active theme the new default, run `Ctrl+P` → `Theme: Set Current as Default`, which writes it to `[ui] theme` in `config.toml`.
 
+`theme = "iro"` follows [Iro Shell](https://github.com/dorvillethiago/iro-shell): colors come from `~/.cache/theme/theme.json`, the background stays the terminal's, and a running player recolors within a second of a desktop theme change. Without that file it uses Iro's default palette.
+
 Per-playlist Shuffle lock state (set via the `Shuffle lock` toggle in the
 Library page playlist header) is persisted separately to
 `shuffle_prefs.json` in the config directory. There's nothing to configure

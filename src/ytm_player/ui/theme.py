@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+import re
 import sys
 from dataclasses import dataclass, fields
 from pathlib import Path
@@ -20,7 +22,7 @@ else:
 
 from textual.theme import Theme
 
-from ytm_player.config.paths import THEME_FILE
+from ytm_player.config.paths import IRO_THEME_FILE, THEME_FILE
 
 # Default lyric-current color used when a theme defines no accent/primary.
 # Single source of truth: the dataclass default, the from_css_variables
@@ -82,6 +84,114 @@ YTM_DARK = Theme(
         # This keeps lyric coloring theme-aware on every theme.
     },
 )
+
+# ── Iro theme — follows the desktop's palette ─────────────────────────
+
+# Iro Shell's own default palette, for any color its file does not give.
+_IRO_DEFAULTS = {
+    "background": "#121212",
+    "foreground": "#e8e8e8",
+    "foreground_muted": "#9e9e9e",
+    "selection_bg": "#2e2e2e",
+    "accent": "#569dff",
+    "accent_text": "#111111",
+    "support_color": "#bfaaef",
+    "urgent": "#ed756e",
+    "success": "#5bb661",
+    "warning": "#dcbc33",
+}
+
+
+def iro_mtime() -> int | None:
+    """Return when the Iro palette last changed, or None without one."""
+    try:
+        return IRO_THEME_FILE.stat().st_mtime_ns
+    except OSError:
+        return None
+
+
+def _blend(color: str, other: str, amount: float) -> str:
+    """Mix *amount* of *other* into *color* (both ``#rrggbb``)."""
+    pairs = ((int(color[i : i + 2], 16), int(other[i : i + 2], 16)) for i in (1, 3, 5))
+    return "#" + "".join(f"{round(a + (b - a) * amount):02x}" for a, b in pairs)
+
+
+def load_iro_theme() -> Theme:
+    """Build the ``iro`` theme from the palette Iro Shell writes.
+
+    Backgrounds stay the terminal's own (hence ``ansi=True``), which keeps its
+    color, opacity and blur.  Missing or malformed colors use Iro's defaults.
+    """
+    try:
+        data = json.loads(IRO_THEME_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        data = {}
+    if not isinstance(data, dict):
+        data = {}
+    c = {
+        key: value
+        if isinstance(value := data.get(key), str) and re.fullmatch(r"#[0-9a-fA-F]{6}", value)
+        else default
+        for key, default in _IRO_DEFAULTS.items()
+    }
+
+    light = data.get("light") is True
+    text, accent, selection = c["foreground"], c["accent"], c["selection_bg"]
+    muted = c["foreground_muted"]
+    dim = muted if light else _blend(muted, c["background"], 0.2)
+    line = _blend(c["background"], muted, 0.35)
+    return Theme(
+        name="iro",
+        primary=accent,
+        secondary=muted,
+        accent=c["support_color"],
+        success=c["success"],
+        warning=c["warning"],
+        error=c["urgent"],
+        foreground=text,
+        background="ansi_default",
+        surface="ansi_default",
+        panel="ansi_default",
+        boost="ansi_default",
+        dark=not light,
+        ansi=True,
+        variables={
+            # Textual's stylesheets need these two in every ANSI theme.
+            "ansi-background": line,
+            "ansi-foreground": text,
+            "text": text,
+            "text-muted": dim,
+            "text-disabled": line,
+            "foreground-muted": dim,
+            "border": accent,
+            "border-blurred": line,
+            "block-cursor-foreground": text,
+            "block-cursor-background": selection,
+            "block-cursor-blurred-foreground": text,
+            "scrollbar": line,
+            "scrollbar-hover": dim,
+            "scrollbar-active": accent,
+            "scrollbar-background": "ansi_default",
+            "scrollbar-background-hover": "ansi_default",
+            "scrollbar-background-active": "ansi_default",
+            "link-color": accent,
+            "link-color-hover": c["accent_text"],
+            "link-background-hover": accent,
+            "footer-key-foreground": accent,
+            "input-cursor-background": accent,
+            "input-cursor-foreground": c["accent_text"],
+            "input-cursor-text-style": "none",
+            "input-selection-background": selection,
+            "input-selection-foreground": text,
+            "screen-selection-background": selection,
+            "screen-selection-foreground": text,
+            "active-tab": accent,
+            "inactive-tab": dim,
+            "selected-item": selection,
+            "progress-empty": line,
+            "lyrics-played": dim,
+        },
+    )
 
 
 @dataclass

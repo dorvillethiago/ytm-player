@@ -22,6 +22,7 @@ else:
 import requests.exceptions
 from textual.app import App, ComposeResult
 from textual.containers import Container, Horizontal, Vertical
+from textual.theme import Theme
 
 from ytm_player.app._ipc import IPCMixin
 from ytm_player.app._keys import KeyHandlingMixin
@@ -63,6 +64,7 @@ from ytm_player.ui.theme import DEFAULT_LYRIC_CURRENT, ThemeColors, get_theme
 logger = logging.getLogger(__name__)
 
 _POSITION_POLL_INTERVAL = 0.5
+_IRO_POLL_INTERVAL = 1.0
 
 # Cache for theme.toml so get_css_variables doesn't re-parse TOML on
 # every CSS resolution.  Invalidated when the file's mtime changes
@@ -148,6 +150,11 @@ class YTMPlayerApp(
         color: $primary;
         text-style: bold underline;
     }
+    /* Iro does have a selection color, so the row needs no underline. */
+    App.-theme-iro DataTable:ansi:blur > .datatable--cursor {
+        color: $text;
+        text-style: none;
+    }
     Screen {
         background: $background;
         color: $foreground;
@@ -222,9 +229,12 @@ class YTMPlayerApp(
         super().__init__()
 
         # Register custom YTM theme and set the configured default.
-        from ytm_player.ui.theme import YTM_DARK
+        from ytm_player.ui.theme import YTM_DARK, iro_mtime, load_iro_theme
 
         self.register_theme(YTM_DARK)
+        self._iro_mtime: int | None = iro_mtime()
+        self._iro_palette: Theme = load_iro_theme()
+        self.register_theme(self._iro_palette)
 
         # Configuration.
         self.settings: Settings = get_settings()
@@ -507,6 +517,23 @@ class YTMPlayerApp(
             self.call_next(partial(self.refresh_css, animate=False))
         except Exception:
             pass
+
+    def _poll_iro_theme(self) -> None:
+        """Recolor when the desktop writes a new Iro palette."""
+        from ytm_player.ui.theme import iro_mtime, load_iro_theme
+
+        mtime = iro_mtime()
+        if mtime is None or mtime == self._iro_mtime:
+            return
+        self._iro_mtime = mtime
+        palette = load_iro_theme()
+        if palette == self._iro_palette:
+            return
+        self._iro_palette = palette
+        self.register_theme(palette)
+        if self.theme == palette.name:
+            # Same name, so the reactive has to be told that its value changed.
+            self.mutate_reactive(App.theme)
 
     def action_set_current_theme_as_default(self) -> None:
         """Persist the active runtime theme as the config.toml default."""
@@ -843,6 +870,9 @@ class YTMPlayerApp(
 
         # Poll playback position on a timer (avoids cross-thread issues).
         self._poll_timer = self.set_interval(_POSITION_POLL_INTERVAL, self._poll_position)
+
+        # The desktop palette can change while the app runs.
+        self.set_interval(_IRO_POLL_INTERVAL, self._poll_iro_theme)
 
         # Dim the header lyrics toggle until a track is playing.
         try:

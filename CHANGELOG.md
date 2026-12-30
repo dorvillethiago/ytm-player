@@ -14,6 +14,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 - **Nerd Font icons**: `[ui] nerd_fonts = true` replaces the Unicode symbols and emoji in the header, sidebar, playback bar and footer.
 
+- **Iro theme**: `[ui] theme = "iro"` takes its colors from the palette [Iro Shell](https://github.com/dorvillethiago/iro-shell) generates for the desktop, keeps the terminal's own background and opacity, and recolors while running when the desktop theme changes.
+
 **Fixes**
 
 - ANSI themes: the playback bar and footer now use the terminal's palette instead of fixed `#00ffff` / `#0000ff`, table headers are no longer default-colored text on solid bright blue, and the highlighted row stays visible while another pane has the focus.
