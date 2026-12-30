@@ -12,6 +12,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 - **Speed and pitch control**: `[` / `]` change speed and pitch together, `{` / `}` shift pitch alone in half-semitone steps, and `|` links or unlinks the two. The setting stays on across songs and restarts, `\` returns to normal, and `=` lets the playing song keep its own. Independent pitch needs an mpv built with rubberband.
 
+- **Nerd Font icons**: `[ui] nerd_fonts = true` replaces the Unicode symbols and emoji in the header, sidebar, playback bar and footer.
+
 **Fixes**
 
 - ANSI themes: the playback bar and footer now use the terminal's palette instead of fixed `#00ffff` / `#0000ff`, table headers are no longer default-colored text on solid bright blue, and the highlighted row stays visible while another pane has the focus.

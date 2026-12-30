@@ -159,6 +159,7 @@ home_shelves = 3             # number of recommendation shelves on Browse → Fo
 show_selection_info = true   # show focused-item full name in the row above the playback bar
 sidebar_overflow = "truncate"  # "truncate" (1-row + ellipsis) or "wrap" (multi-line names)
 show_queue_source = true     # show "Generated from: …" header on radio/discovery queues
+nerd_fonts = false           # use Nerd Font icons instead of Unicode symbols and emoji (needs a Nerd Font v3 in your terminal)
 ```
 
 `theme` is the startup default. Changing theme from Textual's command palette (`Ctrl+P` → `Theme`) updates the current session only and is not saved. To make the active theme the new default, run `Ctrl+P` → `Theme: Set Current as Default`, which writes it to `[ui] theme` in `config.toml`.

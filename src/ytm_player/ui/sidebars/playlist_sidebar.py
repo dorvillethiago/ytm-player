@@ -15,6 +15,7 @@ from textual.widget import Widget
 from textual.widgets import Input, Label, ListItem, ListView, Rule, Static
 
 from ytm_player.config.settings import get_settings
+from ytm_player.ui.icons import get_icons
 from ytm_player.ui.selection_info_bar import SelectionChanged
 from ytm_player.utils.formatting import copy_to_clipboard, truncate
 
@@ -515,10 +516,15 @@ class PlaylistSidebar(Widget):
         self._loaded: bool = False
 
     def compose(self) -> ComposeResult:
+        icons = get_icons()
         with Vertical(id="ps-pinned-nav"):
-            yield Static("\u2665 Liked Songs", id="ps-nav-liked", classes="ps-pinned-item")
-            yield Static("\u23f1 Recently Played", id="ps-nav-recent", classes="ps-pinned-item")
-            yield Static("\u266b Discovery Mix", id="ps-nav-discovery", classes="ps-pinned-item")
+            yield Static(f"{icons.liked} Liked Songs", id="ps-nav-liked", classes="ps-pinned-item")
+            yield Static(
+                f"{icons.history} Recently Played", id="ps-nav-recent", classes="ps-pinned-item"
+            )
+            yield Static(
+                f"{icons.discovery} Discovery Mix", id="ps-nav-discovery", classes="ps-pinned-item"
+            )
         yield Rule(id="ps-separator")
         yield LibraryPanel("Playlists", id="ps-playlists", instant_select=True)
         yield Rule(id="ps-separator-bottom")

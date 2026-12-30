@@ -17,6 +17,7 @@ from textual.widget import Widget
 
 from ytm_player.services.queue import RepeatMode
 from ytm_player.services.tuning import Tuning
+from ytm_player.ui.icons import get_icons
 from ytm_player.ui.theme import get_theme
 from ytm_player.ui.widgets.album_art import AlbumArt
 from ytm_player.ui.widgets.progress_bar import PlaybackProgress
@@ -26,20 +27,6 @@ if TYPE_CHECKING:
     from ytm_player.app._base import YTMHostBase
 
 logger = logging.getLogger(__name__)
-
-# Playback state symbols.
-_ICON_PLAYING = "\u25b6"  # Black right-pointing triangle
-_ICON_PAUSED = "\u23f8"  # Double vertical bar
-_ICON_STOPPED = "\u25a0"  # Black square
-
-_ICON_VOLUME = "\U0001f50a"  # Speaker high volume
-
-_ICON_REPEAT_OFF = "\U0001f501"  # Repeat button
-_ICON_REPEAT_ALL = "\U0001f501"  # Same icon, coloured differently
-_ICON_REPEAT_ONE = "\U0001f502"  # Repeat single button
-
-_ICON_SHUFFLE_OFF = "\U0001f500"  # Twisted arrows
-_ICON_SHUFFLE_ON = "\U0001f500"  # Same, coloured differently
 
 
 def _styled(text: str, style: str) -> Text:
@@ -80,11 +67,11 @@ class _TrackInfo(Widget):
 
         # State icon
         if self.is_playing and not self.is_paused:
-            result.append(f" {_ICON_PLAYING} ", style=f"bold {theme.primary}")
+            result.append(f" {get_icons().play} ", style=f"bold {theme.primary}")
         elif self.is_paused:
-            result.append(f" {_ICON_PAUSED} ", style=f"bold {theme.warning}")
+            result.append(f" {get_icons().pause} ", style=f"bold {theme.warning}")
         else:
-            result.append(f" {_ICON_STOPPED} ", style=theme.muted_text)
+            result.append(f" {get_icons().stop} ", style=theme.muted_text)
 
         if self.title:
             max_w = max(10, self.size.width - 30)
@@ -136,7 +123,7 @@ class _VolumeDisplay(Widget):
     volume: reactive[int] = reactive(80)
 
     def render(self) -> Text:
-        return _styled(f" {_ICON_VOLUME} {self.volume:>3}%", get_theme().secondary)
+        return _styled(f" {get_icons().volume} {self.volume:>3}%", get_theme().secondary)
 
     async def on_mouse_scroll_up(self, event: MouseScrollUp) -> None:
         event.stop()
@@ -191,10 +178,10 @@ class _RepeatButton(Widget):
     def render(self) -> Text:
         theme = get_theme()
         if self.repeat_mode == RepeatMode.ALL:
-            return _styled(f"{_ICON_REPEAT_ALL} all", f"bold {theme.primary}")
+            return _styled(f"{get_icons().repeat_all} all", f"bold {theme.primary}")
         elif self.repeat_mode == RepeatMode.ONE:
-            return _styled(f"{_ICON_REPEAT_ONE} one", f"bold {theme.warning}")
-        return _styled(f"{_ICON_REPEAT_OFF} off", theme.muted_text)
+            return _styled(f"{get_icons().repeat_one} one", f"bold {theme.warning}")
+        return _styled(f"{get_icons().repeat_off} off", theme.muted_text)
 
     async def on_click(self, event: Click) -> None:
         event.stop()
@@ -240,8 +227,8 @@ class _ShuffleButton(Widget):
     def render(self) -> Text:
         theme = get_theme()
         if self.shuffle_on:
-            return _styled(f"{_ICON_SHUFFLE_ON} on ", f"bold {theme.primary}")
-        return _styled(f"{_ICON_SHUFFLE_OFF} off", theme.muted_text)
+            return _styled(f"{get_icons().shuffle_on} on ", f"bold {theme.primary}")
+        return _styled(f"{get_icons().shuffle_off} off", theme.muted_text)
 
     def watch_locked(self, locked: bool) -> None:
         """Apply / remove the .locked class so CSS can dim the widget."""
@@ -279,9 +266,6 @@ class _ShuffleButton(Widget):
 
 # Heart icon for the like indicator. Same character, styled differently
 # based on like state (filled accent when liked, muted when not).
-_ICON_HEART = "\u2764"  # Heavy Black Heart
-
-
 class _HeartButton(Widget):
     """Like-state indicator and click-toggle for the currently-playing track."""
 
@@ -303,8 +287,8 @@ class _HeartButton(Widget):
     def render(self) -> Text:
         theme = get_theme()
         if self.like_status == "LIKE":
-            return _styled(f" {_ICON_HEART} ", f"bold {theme.accent}")
-        return _styled(f" {_ICON_HEART} ", theme.muted_text)
+            return _styled(f" {get_icons().heart} ", f"bold {theme.accent}")
+        return _styled(f" {get_icons().heart_empty} ", theme.muted_text)
 
     def on_click(self, event: Click) -> None:
         """Click toggles like via the app's _toggle_like_current."""
@@ -586,9 +570,10 @@ class FooterBar(Widget):
     def compose(self) -> ComposeResult:
         with Horizontal(id="footer-inner"):
             # Playback controls (icon-only).
-            yield _FooterButton("\u23ee", "prev")
-            yield _FooterButton("\u23ef", "play_pause")
-            yield _FooterButton("\u23ed", "next")
+            icons = get_icons()
+            yield _FooterButton(icons.previous, "prev")
+            yield _FooterButton(icons.play_pause, "play_pause")
+            yield _FooterButton(icons.next, "next")
             # Page navigation.
             yield _FooterButton("Library", "library", id="footer-library")
             yield _FooterButton("Search", "search", id="footer-search")

@@ -10,6 +10,8 @@ from textual.reactive import reactive
 from textual.widget import Widget
 from textual.widgets import Static
 
+from ytm_player.ui.icons import get_icons
+
 
 class HeaderBar(Widget):
     """Top bar with toggle buttons for playlist and lyrics sidebars."""
@@ -75,12 +77,13 @@ class HeaderBar(Widget):
     is_lyrics_dimmed: reactive[bool] = reactive(False)
 
     def compose(self) -> ComposeResult:
+        icons = get_icons()
         with Horizontal(id="header-inner"):
-            yield Static("\u2630 Playlists", id="toggle-playlist", classes="hb-toggle")
-            yield Static("\u2190 Back", id="back-btn", classes="hb-toggle")
-            yield Static("Forward \u2192", id="forward-btn", classes="hb-toggle")
+            yield Static(f"{icons.menu} Playlists", id="toggle-playlist", classes="hb-toggle")
+            yield Static(f"{icons.back} Back", id="back-btn", classes="hb-toggle")
+            yield Static(f"Forward {icons.forward}", id="forward-btn", classes="hb-toggle")
             yield Static(id="header-spacer")
-            yield Static("\u266b Lyrics", id="toggle-lyrics", classes="hb-toggle")
+            yield Static(f"{icons.lyrics} Lyrics", id="toggle-lyrics", classes="hb-toggle")
 
     def on_click(self, event: Click) -> None:
         """Route clicks on toggle buttons to the correct message."""
