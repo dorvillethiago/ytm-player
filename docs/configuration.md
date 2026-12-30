@@ -149,8 +149,8 @@ progress_style = "block"     # block or line
 sidebar_width = 30
 col_index = 4                # 0 = auto-fill width
 col_title = 0                # 0 = auto-fill
-col_artist = 0               # 0 = auto-fill
-col_album = 0                # 0 = auto-fill
+col_artist = 0               # 0 = fit content, sharing space with Title
+col_album = 0                # 0 = fit content, sharing space with Title
 col_duration = 8
 bidi_mode = "auto"           # auto, reorder, passthrough — RTL text handling
 region = "ZZ"                # ISO 3166-1 alpha-2 (or "ZZ" = Global, default) — Browse → Charts. 68 regions selectable; locale-style codes like "ES-ES" auto-normalise to "ES".

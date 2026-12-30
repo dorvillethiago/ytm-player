@@ -142,6 +142,12 @@ class YTMPlayerApp(
         background: ansi_default;
         text-style: bold underline;
     }
+    /* These themes have no surface color to mark the row while another pane
+       has the focus. */
+    DataTable:ansi:blur > .datatable--cursor {
+        color: $primary;
+        text-style: bold underline;
+    }
     Screen {
         background: $background;
         color: $foreground;

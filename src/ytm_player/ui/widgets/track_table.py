@@ -198,6 +198,8 @@ class TrackTable(DataTable):
         self._resize_start_x: int = 0
         self._resize_start_width: int = 0
         self._title_manual_width: bool = False
+        # Columns without a configured width, until the user drags them.
+        self._flexible_cols: set[str] = set()
         # Selection state. Every index here is an ``_original_index`` into
         # ``_all_tracks`` (one occurrence), never a visible row number.
         self._marked: set[int] = set()
@@ -334,6 +336,10 @@ class TrackTable(DataTable):
 
         def w(v: int) -> int | None:
             return v if v > 0 else None
+
+        self._flexible_cols = {
+            key for key, width in (("artist", ui.col_artist), ("album", ui.col_album)) if width <= 0
+        }
 
         # Mark column first: one cell, blank or a check mark.
         self.add_column(" ", width=1, key="mark")
@@ -904,7 +910,12 @@ class TrackTable(DataTable):
         self._refill_pending = False
 
     def _fill_title_column(self) -> None:
-        """Expand the Title column to fill any remaining table width."""
+        """Fit Artist and Album to the table, and give Title the rest.
+
+        Artist and Album get the width their content needs, but together no
+        more than half of the shared space unless Title can spare it: one
+        long artist list must not squeeze every title.
+        """
         if self._resize_col is not None or self._title_manual_width:
             return
         # Not self.size.width: that still counts the vertical scrollbar's cells.
@@ -916,8 +927,22 @@ class TrackTable(DataTable):
             return
 
         available = width - self._row_label_column_width
-        used = sum(col.get_render_width(self) for col in self.ordered_columns if col.key != "title")
-        remaining = available - used - 2 * self.cell_padding
+        flexible = [c for c in self.ordered_columns if c.key.value in self._flexible_cols]
+        padding = 2 * self.cell_padding
+        used = sum(
+            col.get_render_width(self)
+            for col in self.ordered_columns
+            if col is not title_col and col not in flexible
+        )
+        shared = available - used - padding * (len(flexible) + 1)
+        budget = max(shared // 2, shared - title_col.content_width)
+        # Narrowest first, so what a short column leaves goes to the next one.
+        flexible.sort(key=lambda col: col.content_width)
+        for left, col in zip(range(len(flexible), 0, -1), flexible):
+            col.width = max(3, min(col.content_width, budget // left))
+            col.auto_width = False
+            budget -= col.width
+        remaining = shared - sum(col.width for col in flexible)
         if remaining > 10:
             title_col.width = remaining
             title_col.auto_width = False
@@ -968,6 +993,7 @@ class TrackTable(DataTable):
         delta = event.screen_x - self._resize_start_x
         padding = 2 * self.cell_padding
         new_width = max(3, self._resize_start_width + delta - padding)
+        self._flexible_cols.discard(self._resize_col.key.value or "")
         self._resize_col.width = new_width
         self._resize_col.auto_width = False
         self._fill_title_column()

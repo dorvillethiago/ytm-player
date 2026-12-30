@@ -36,3 +36,15 @@ async def test_header_has_no_solid_background(theme):
                     assert style.bgcolor is None or style.bgcolor.is_default, (part, focused)
                 header = table.get_component_styles("datatable--header").rich_style
                 assert header.color is not None and not header.color.is_default
+
+
+@pytest.mark.parametrize("theme", ["ansi-dark", "ansi-light"])
+async def test_highlighted_row_is_marked_without_focus(theme):
+    app = _TableApp()
+    app.theme = theme
+    async with app.run_test() as pilot:
+        for table in app.query(DataTable):
+            app.set_focus(None)
+            await pilot.pause()
+            cursor = table.get_component_styles("datatable--cursor").rich_style
+            assert cursor.underline and cursor.bold

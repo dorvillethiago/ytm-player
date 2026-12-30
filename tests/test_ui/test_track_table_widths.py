@@ -102,3 +102,66 @@ async def test_appending_rows_after_the_first_paint_refits_the_title_column():
         assert table.show_vertical_scrollbar
         assert table.virtual_size.width <= table.scrollable_content_region.width
         assert "Duration" in _header_line(app)
+
+
+def _widths(table: TrackTable) -> dict[str, int]:
+    return {str(col.key.value): col.width for col in table.ordered_columns}
+
+
+async def test_one_long_artist_or_album_does_not_squeeze_title():
+    app = _Host()
+    async with app.run_test(size=(120, 24)) as pilot:
+        table = app.query_one("#t", TrackTable)
+        tracks = _tracks(50)
+        tracks[20]["title"] = "T" * 90
+        tracks[30]["artist"] = "A" * 90
+        tracks[31]["album"] = "B" * 90
+        table.load_tracks(tracks)
+        await settle(pilot)
+
+        widths = _widths(table)
+        assert widths["title"] >= widths["artist"] + widths["album"]
+        assert min(widths["artist"], widths["album"]) > 15
+        assert table.virtual_size.width <= table.scrollable_content_region.width
+        assert "Duration" in _header_line(app)
+
+
+async def test_long_artist_gets_the_space_short_titles_leave():
+    app = _Host()
+    async with app.run_test(size=(120, 24)) as pilot:
+        table = app.query_one("#t", TrackTable)
+        tracks = [{**t, "title": "Short"} for t in _tracks(5)]
+        tracks[2]["artist"] = "A" * 60
+        table.load_tracks(tracks)
+        await settle(pilot)
+        assert _widths(table)["artist"] == 60
+
+
+async def test_configured_width_is_kept(monkeypatch):
+    from ytm_player.config.settings import get_settings
+
+    monkeypatch.setattr(get_settings().ui, "col_artist", 45)
+    app = _Host()
+    async with app.run_test(size=(120, 24)) as pilot:
+        table = app.query_one("#t", TrackTable)
+        table.load_tracks(_tracks(5))
+        await settle(pilot)
+        assert _widths(table)["artist"] == 45
+
+
+async def test_columns_adapt_when_the_window_is_resized():
+    app = _Host()
+    async with app.run_test(size=(160, 24)) as pilot:
+        table = app.query_one("#t", TrackTable)
+        tracks = _tracks(5)
+        tracks[0]["artist"] = "A" * 60
+        table.load_tracks(tracks)
+        await settle(pilot)
+        wide = _widths(table)["artist"]
+        await pilot.resize_terminal(90, 24)
+        await settle(pilot)
+        assert _widths(table)["artist"] < wide
+        assert table.virtual_size.width <= table.scrollable_content_region.width
+        await pilot.resize_terminal(160, 24)
+        await settle(pilot)
+        assert _widths(table)["artist"] == wide
