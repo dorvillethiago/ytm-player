@@ -131,6 +131,16 @@ class TestPlayerTuning:
         assert player._mpv.props["af"] == "rubberband=pitch-scale=0.500000"
         assert player._mpv.props["audio-pitch-correction"] is True
 
+    def test_slowing_without_a_pitch_shift_uses_rubberband(self, player):
+        assert player.set_tuning(Tuning(0.8, 0.0, linked=False))
+        assert player._mpv.props["af"] == "rubberband=pitch-scale=1.000000"
+
+    def test_slowing_still_works_without_rubberband(self, player):
+        player._mpv.reject_filters = True
+        assert player.set_tuning(Tuning(0.8, 0.0, linked=False))
+        assert player._mpv.props["af"] == ""
+        assert player._mpv.props["speed"] == 0.8
+
     def test_rejected_filter_keeps_the_old_tuning(self, player):
         player.set_tuning(Tuning(0.85))
         player._mpv.reject_filters = True

@@ -969,12 +969,21 @@ class Player:
 
     def _apply_tuning(self, tuning: Tuning) -> bool:
         # Without pitch correction mpv resamples, so pitch follows speed.
-        # rubberband shifts pitch and also takes over the speed change; it is
-        # an optional part of mpv, so builds without it reject the filter.
-        shifted = not tuning.linked and tuning.pitch != 0
+        # Otherwise rubberband does both the stretch and the shift: mpv's own
+        # stretcher is tuned for speech and makes slowed music sound robotic.
+        stretched = not tuning.linked and not tuning.is_normal
         scale = 2 ** (tuning.pitch / 12)
         try:
-            self._mpv["af"] = f"rubberband=pitch-scale={scale:.6f}" if shifted else ""
+            try:
+                self._mpv["af"] = f"rubberband=pitch-scale={scale:.6f}" if stretched else ""
+            except mpv.ShutdownError:
+                raise
+            except Exception:
+                # mpv can be built without rubberband. Only a pitch shift needs it.
+                if tuning.pitch != 0:
+                    raise
+                logger.info("rubberband unavailable, using mpv's own stretcher")
+                self._mpv["af"] = ""
             self._mpv["audio-pitch-correction"] = not tuning.linked
             self._mpv["speed"] = tuning.speed
         except mpv.ShutdownError:
